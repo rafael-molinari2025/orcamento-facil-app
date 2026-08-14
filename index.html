@@ -127,8 +127,11 @@
   .gate-box .mark{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#062e14;font-size:22px;margin:0 auto 18px}
   .gate-box h2{font-family:'Space Grotesk';font-size:19px;margin-bottom:8px}
   .gate-box p{color:var(--mute);font-size:13.5px;margin-bottom:20px}
-  .gate-box input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:15px;text-align:center;margin-bottom:12px}
+  .gate-pass-row{position:relative;margin-bottom:12px}
+  .gate-box input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:12px 44px 12px 14px;font-size:15px;text-align:center}
   .gate-box input:focus{outline:none;border-color:var(--accent)}
+  .gate-eye{position:absolute;right:4px;top:4px;bottom:4px;width:36px;background:transparent;border:none;color:var(--mute);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+  .gate-eye:hover{color:var(--ink)}
   .gate-box button{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#062e14;border:none;border-radius:8px;padding:12px;font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer}
   .gate-box .err{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
   .app{display:none}
@@ -142,7 +145,10 @@
     <div class="mark">O</div>
     <h2>Acesso à ferramenta</h2>
     <p>Digite a senha enviada após a confirmação do pagamento.</p>
-    <input type="password" id="gatePass" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPass()">
+    <div class="gate-pass-row">
+      <input type="password" id="gatePass" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPass()">
+      <button type="button" class="gate-eye" id="gateEye" onclick="toggleGatePass()" aria-label="Mostrar senha">👁</button>
+    </div>
     <button onclick="checkPass()">Entrar</button>
     <div class="err" id="gateErr"></div>
   </div>
@@ -258,6 +264,15 @@ const GATE_KEY = 'orcamentoFacil_unlocked';
 async function sha256Hex(text){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function toggleGatePass(){
+  const input = document.getElementById('gatePass');
+  const eye = document.getElementById('gateEye');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  eye.textContent = show ? '🙈' : '👁';
+  eye.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
 }
 
 async function checkPass(){
