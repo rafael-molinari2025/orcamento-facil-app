@@ -130,9 +130,9 @@
   .gate-pass-row{position:relative;margin-bottom:12px}
   .gate-box input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:12px 44px 12px 14px;font-size:15px;text-align:center}
   .gate-box input:focus{outline:none;border-color:var(--accent)}
-  .gate-eye{position:absolute;right:4px;top:4px;bottom:4px;width:36px;background:transparent;border:none;color:var(--mute);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:6px}
-  .gate-eye:hover{color:var(--ink)}
-  .gate-box button{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#062e14;border:none;border-radius:8px;padding:12px;font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer}
+  .gate-box button.gate-eye{position:absolute;right:4px;top:4px;bottom:4px;width:36px;background:transparent;border:none;color:var(--mute);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+  .gate-box button.gate-eye:hover{color:var(--ink)}
+  .gate-box > button{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#062e14;border:none;border-radius:8px;padding:12px;font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer}
   .gate-box .err{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
   .app{display:none}
   .app.unlocked{display:grid}
