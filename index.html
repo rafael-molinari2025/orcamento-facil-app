@@ -258,12 +258,16 @@
 </div>
 
 <script>
-const GATE_HASH = '8fe73aa4abf56e64135b9acd8cf2f31ab1feb275332f6f3326ff4ad97859746e';
+const GATE_HASH = '61e59266';
 const GATE_KEY = 'orcamentoFacil_unlocked';
 
-async function sha256Hex(text){
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+function fnv1aHex(str){
+  let h = 0x811c9dc5;
+  for(let i=0;i<str.length;i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h>>>0).toString(16).padStart(8,'0');
 }
 
 function toggleGatePass(){
@@ -275,9 +279,9 @@ function toggleGatePass(){
   eye.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
 }
 
-async function checkPass(){
+function checkPass(){
   const val = document.getElementById('gatePass').value;
-  const hash = await sha256Hex(val);
+  const hash = fnv1aHex(val);
   if(hash === GATE_HASH){
     try{ localStorage.setItem(GATE_KEY, '1') }catch(e){}
     unlockApp();
