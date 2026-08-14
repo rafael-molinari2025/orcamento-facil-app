@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orçamento Fácil · Crie propostas profissionais em minutos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#0f1115;
+    --panel:#171a21;
+    --panel-2:#1e222b;
+    --line:#2a2f3a;
+    --ink:#e8eaed;
+    --mute:#9aa2b1;
+    --accent:#4ade80;
+    --accent-dim:#22c55e;
+    --danger:#f87171;
+    --paper:#ffffff;
+    --paper-ink:#1a1d23;
+    --paper-mute:#6b7280;
+    --paper-line:#e5e7eb;
+    --brand:#2563eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .app{display:grid;grid-template-columns:420px 1fr;min-height:100vh}
+  @media(max-width:960px){.app{grid-template-columns:1fr}}
+
+  .editor{background:var(--panel);border-right:1px solid var(--line);padding:28px 26px 60px;overflow-y:auto;max-height:100vh}
+  @media(max-width:960px){.editor{max-height:none}}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#062e14;font-size:19px}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .tagline{color:var(--mute);font-size:13px;margin-bottom:26px}
+
+  .group{margin-bottom:26px}
+  .group-title{font-family:'Space Grotesk';font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:5px;font-weight:500}
+  input,textarea,select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;transition:border-color .15s}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+  input::placeholder,textarea::placeholder{color:#5b6472}
+  textarea{resize:vertical;min-height:60px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{margin-bottom:13px}
+
+  .logo-drop{border:1.5px dashed var(--line);border-radius:9px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;font-size:13px;color:var(--mute)}
+  .logo-drop:hover{border-color:var(--accent);color:var(--accent)}
+  .logo-preview{display:flex;align-items:center;gap:12px}
+  .logo-preview img{max-height:44px;max-width:120px;border-radius:6px;background:#fff;padding:4px}
+  .logo-preview button{background:var(--danger);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px}
+
+  .swatch-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .swatch{width:30px;height:30px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:transform .1s}
+  .swatch:hover{transform:scale(1.1)}
+  .swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  input[type=color]{width:40px;height:30px;padding:2px;border-radius:7px;cursor:pointer}
+
+  .item{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:11px;position:relative}
+  .item .row3{display:grid;grid-template-columns:1fr 70px 90px;gap:9px;align-items:end}
+  .item .del{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .add-btn{width:100%;background:transparent;border:1.5px dashed var(--line);color:var(--accent);padding:11px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;transition:all .15s}
+  .add-btn:hover{border-color:var(--accent);background:rgba(74,222,128,.06)}
+
+  .actions{display:flex;gap:10px;margin-top:22px}
+  .btn{flex:1;padding:13px;border-radius:9px;border:none;cursor:pointer;font-family:'Space Grotesk';font-weight:600;font-size:14px;transition:all .15s}
+  .btn-print{background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#062e14}
+  .btn-print:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(74,222,128,.28)}
+  .btn-reset{background:var(--panel-2);color:var(--mute);border:1px solid var(--line);flex:0 0 auto;padding:13px 16px}
+  .btn-reset:hover{color:var(--danger);border-color:var(--danger)}
+
+  .saved-tag{font-size:11.5px;color:var(--accent-dim);text-align:center;margin-top:10px;opacity:0;transition:opacity .3s}
+  .saved-tag.show{opacity:1}
+
+  .preview-wrap{padding:34px;overflow-y:auto;max-height:100vh;background:#0b0d11}
+  @media(max-width:960px){.preview-wrap{max-height:none}}
+  .sheet{background:var(--paper);color:var(--paper-ink);max-width:760px;margin:0 auto;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:52px 54px;font-size:14px}
+  .sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:38px}
+  .sheet-logo{max-height:60px;max-width:200px;margin-bottom:10px}
+  .biz-name{font-family:'Space Grotesk';font-size:24px;font-weight:700;color:var(--paper-ink);line-height:1.15}
+  .biz-detail{color:var(--paper-mute);font-size:12.5px;margin-top:6px;white-space:pre-line}
+  .doc-badge{text-align:right;flex-shrink:0}
+  .doc-badge .kind{font-family:'Space Grotesk';font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+  .doc-badge .num,.doc-badge .date{font-size:12.5px;color:var(--paper-mute);margin-top:3px}
+
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:32px;padding:20px;background:#f8fafc;border-radius:8px}
+  .parties h4{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-mute);margin-bottom:7px;font-weight:600}
+  .parties .val{font-size:13.5px;font-weight:500;white-space:pre-line;line-height:1.5}
+
+  table{width:100%;border-collapse:collapse;margin-bottom:8px}
+  thead th{text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--paper-mute);font-weight:600;padding:0 0 10px;border-bottom:2px solid var(--paper-ink)}
+  thead th.r{text-align:right}
+  tbody td{padding:13px 0;border-bottom:1px solid var(--paper-line);vertical-align:top}
+  tbody td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .it-name{font-weight:600;font-size:14px}
+  .it-desc{color:var(--paper-mute);font-size:12.5px;margin-top:3px;white-space:pre-line}
+
+  .totals{margin-left:auto;width:280px;margin-top:18px}
+  .totals .line{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px}
+  .totals .line.disc{color:var(--accent-dim)}
+  .totals .grand{display:flex;justify-content:space-between;margin-top:8px;padding-top:14px;border-top:2px solid var(--paper-ink);font-family:'Space Grotesk';font-size:19px;font-weight:700}
+  .grand .amt{color:var(--brand)}
+
+  .notes{margin-top:34px;padding-top:22px;border-top:1px solid var(--paper-line)}
+  .notes h4{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-mute);margin-bottom:8px;font-weight:600}
+  .notes p{font-size:13px;color:#374151;white-space:pre-line;line-height:1.6}
+  .sheet-foot{margin-top:40px;text-align:center;font-size:11.5px;color:var(--paper-mute)}
+  .sheet-foot .valid{font-weight:600;color:var(--paper-ink)}
+
+  @media print{
+    body{background:#fff}
+    .editor{display:none}
+    .app{grid-template-columns:1fr}
+    .preview-wrap{padding:0;max-height:none;overflow:visible;background:#fff}
+    .sheet{box-shadow:none;max-width:100%;border-radius:0;padding:0}
+    @page{margin:1.6cm}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="editor">
+    <div class="brand">
+      <div class="mark">O</div>
+      <h1>Orçamento Fácil</h1>
+    </div>
+    <p class="tagline">Personalize com a sua marca, preencha, e gere o PDF. Tudo fica guardado no seu navegador.</p>
+
+    <div class="group">
+      <div class="group-title">A sua marca</div>
+      <div class="field">
+        <label>Logótipo</label>
+        <div id="logoZone">
+          <div class="logo-drop" onclick="document.getElementById('logoInput').click()">Clique para carregar o seu logótipo</div>
+        </div>
+        <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="loadLogo(event)">
+      </div>
+      <div class="field">
+        <label>Cor principal</label>
+        <div class="swatch-row">
+          <div class="swatch on" style="background:#2563eb" onclick="setColor('#2563eb',this)"></div>
+          <div class="swatch" style="background:#0f766e" onclick="setColor('#0f766e',this)"></div>
+          <div class="swatch" style="background:#b91c1c" onclick="setColor('#b91c1c',this)"></div>
+          <div class="swatch" style="background:#7c3aed" onclick="setColor('#7c3aed',this)"></div>
+          <div class="swatch" style="background:#ea580c" onclick="setColor('#ea580c',this)"></div>
+          <div class="swatch" style="background:#1a1d23" onclick="setColor('#1a1d23',this)"></div>
+          <input type="color" id="customColor" value="#2563eb" oninput="setColor(this.value,null)">
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Moeda e documento</div>
+      <div class="row">
+        <div class="field"><label>Moeda</label>
+          <select id="currency" oninput="render()">
+            <option value="R$">Real (R$)</option>
+            <option value="€">Euro (€)</option>
+            <option value="US$">Dólar (US$)</option>
+          </select>
+        </div>
+        <div class="field"><label>Tipo</label>
+          <select id="docType" oninput="render()">
+            <option>Orçamento</option>
+            <option>Proposta</option>
+            <option>Fatura Pró-forma</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">O seu negócio</div>
+      <div class="field"><label>Nome / empresa</label><input id="bizName" oninput="render()" placeholder="A sua empresa"></div>
+      <div class="field"><label>Contactos (telefone, email, morada)</label><textarea id="bizDetail" oninput="render()" placeholder="telefone · email · cidade"></textarea></div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Cliente</div>
+      <div class="field"><label>Nome do cliente</label><input id="cliName" oninput="render()" placeholder="Nome do cliente"></div>
+      <div class="field"><label>Detalhes do cliente</label><textarea id="cliDetail" oninput="render()" placeholder="empresa · contacto"></textarea></div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Referência</div>
+      <div class="row">
+        <div class="field"><label>Número</label><input id="docNum" oninput="render()" placeholder="001/2026"></div>
+        <div class="field"><label>Data</label><input id="docDate" type="date" oninput="render()"></div>
+      </div>
+      <div class="field"><label>Válido por</label><input id="validity" oninput="render()" placeholder="15 dias"></div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Itens</div>
+      <div id="items"></div>
+      <button class="add-btn" onclick="addItem()">+ Adicionar item</button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Ajustes</div>
+      <div class="row">
+        <div class="field"><label>Desconto (%)</label><input id="discount" type="number" value="0" min="0" oninput="render()"></div>
+        <div class="field"><label>Imposto/taxa (%)</label><input id="tax" type="number" value="0" min="0" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Observações</div>
+      <div class="field"><textarea id="notes" oninput="render()" placeholder="Condições de pagamento, prazo de entrega, o que está incluído..."></textarea></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-print" onclick="window.print()">Gerar PDF / Imprimir</button>
+      <button class="btn btn-reset" onclick="resetAll()" title="Limpar tudo">Limpar</button>
+    </div>
+    <div class="saved-tag" id="savedTag">✓ Guardado automaticamente</div>
+  </div>
+
+  <div class="preview-wrap">
+    <div class="sheet" id="sheet"></div>
+  </div>
+</div>
+
+<script>
+const LS_KEY = 'orcamentoFacil_v1';
+let items = [{name:'',desc:'',qty:1,price:0}];
+let logoData = '';
+let mainColor = '#2563eb';
+let CUR='R$';
+
+function addItem(){items.push({name:'',desc:'',qty:1,price:0});renderItems();render()}
+function delItem(i){items.splice(i,1);if(items.length===0)items.push({name:'',desc:'',qty:1,price:0});renderItems();render()}
+function updItem(i,f,v){items[i][f]=(f==='qty'||f==='price')?parseFloat(v)||0:v;render()}
+
+function renderItems(){
+  document.getElementById('items').innerHTML = items.map((it,i)=>`
+    <div class="item">
+      <button class="del" onclick="delItem(${i})">×</button>
+      <div class="field" style="margin-bottom:9px"><label>Descrição do item</label>
+        <input value="${esc(it.name)}" oninput="updItem(${i},'name',this.value)" placeholder="Serviço ou produto"></div>
+      <div class="field" style="margin-bottom:9px"><label>Detalhe (opcional)</label>
+        <input value="${esc(it.desc)}" oninput="updItem(${i},'desc',this.value)" placeholder="detalhe breve"></div>
+      <div class="row3">
+        <div><label>Qtd.</label><input type="number" min="0" value="${it.qty}" oninput="updItem(${i},'qty',this.value)"></div>
+        <div><label>Preço un.</label><input type="number" min="0" step="0.01" value="${it.price}" oninput="updItem(${i},'price',this.value)"></div>
+        <div style="text-align:right;font-size:12px;color:var(--mute);padding-bottom:10px">= ${fmt(it.qty*it.price)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function esc(s){return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function val(id){return document.getElementById(id).value}
+function fmt(n){return CUR+' '+(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function loadLogo(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{logoData=ev.target.result;renderLogoZone();render();save()};
+  reader.readAsDataURL(file);
+}
+function renderLogoZone(){
+  const z=document.getElementById('logoZone');
+  if(logoData){
+    z.innerHTML=`<div class="logo-preview"><img src="${logoData}"><button onclick="removeLogo()">Remover</button></div>`;
+  }else{
+    z.innerHTML=`<div class="logo-drop" onclick="document.getElementById('logoInput').click()">Clique para carregar o seu logótipo</div>`;
+  }
+}
+function removeLogo(){logoData='';renderLogoZone();render();save()}
+
+function setColor(c,el){
+  mainColor=c;
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.getElementById('customColor').value=c;
+  render();save();
+}
+
+function render(){
+  CUR=val('currency');
+  const subtotal=items.reduce((s,it)=>s+it.qty*it.price,0);
+  const disc=parseFloat(val('discount'))||0, tax=parseFloat(val('tax'))||0;
+  const discVal=subtotal*disc/100, taxable=subtotal-discVal, taxVal=taxable*tax/100, grand=taxable+taxVal;
+  const dateRaw=val('docDate');let dateStr='';
+  if(dateRaw){dateStr=new Date(dateRaw+'T00:00').toLocaleDateString('pt-BR')}
+
+  const rows=items.filter(it=>it.name||it.price).map(it=>`
+    <tr><td><div class="it-name">${esc(it.name)||'—'}</div>${it.desc?`<div class="it-desc">${esc(it.desc)}</div>`:''}</td>
+    <td class="r">${it.qty}</td><td class="r">${fmt(it.price)}</td><td class="r">${fmt(it.qty*it.price)}</td></tr>`).join('');
+
+  document.getElementById('sheet').innerHTML=`
+    <div class="sheet-top">
+      <div>
+        ${logoData?`<img src="${logoData}" class="sheet-logo">`:''}
+        <div class="biz-name">${esc(val('bizName'))||'A sua empresa'}</div>
+        <div class="biz-detail">${esc(val('bizDetail'))||'os seus contactos aqui'}</div>
+      </div>
+      <div class="doc-badge">
+        <div class="kind" style="color:${mainColor}">${esc(val('docType'))}</div>
+        <div class="num">${esc(val('docNum'))?'Nº '+esc(val('docNum')):''}</div>
+        <div class="date">${dateStr}</div>
+      </div>
+    </div>
+    <div class="parties">
+      <div><h4>Para</h4><div class="val">${esc(val('cliName'))||'Nome do cliente'}${val('cliDetail')?'\n'+esc(val('cliDetail')):''}</div></div>
+      <div><h4>Validade</h4><div class="val">${esc(val('validity'))||'—'}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Descrição</th><th class="r">Qtd.</th><th class="r">Preço</th><th class="r">Total</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="4" style="color:#9ca3af;padding:20px 0">Adicione itens ao lado…</td></tr>'}</tbody>
+    </table>
+    <div class="totals">
+      <div class="line"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+      ${disc>0?`<div class="line disc"><span>Desconto (${disc}%)</span><span>− ${fmt(discVal)}</span></div>`:''}
+      ${tax>0?`<div class="line"><span>Imposto/taxa (${tax}%)</span><span>${fmt(taxVal)}</span></div>`:''}
+      <div class="grand"><span>Total</span><span class="amt" style="color:${mainColor}">${fmt(grand)}</span></div>
+    </div>
+    ${val('notes')?`<div class="notes"><h4>Observações</h4><p>${esc(val('notes'))}</p></div>`:''}
+    <div class="sheet-foot">${val('validity')?`<span class="valid">Proposta válida por ${esc(val('validity'))}.</span> `:''}Obrigado pela preferência.</div>`;
+  save();
+}
+
+// ---- persistence (in-memory + localStorage guarded) ----
+let saveTimer;
+function save(){
+  try{
+    const data={
+      items, logoData, mainColor,
+      f:{}
+    };
+    ['currency','docType','bizName','bizDetail','cliName','cliDetail','docNum','docDate','validity','discount','tax','notes'].forEach(id=>{data.f[id]=val(id)});
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+    const tag=document.getElementById('savedTag');
+    tag.classList.add('show');clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>tag.classList.remove('show'),1200);
+  }catch(e){/* localStorage indisponível — segue em memória */}
+}
+function loadSaved(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);if(!raw)return false;
+    const data=JSON.parse(raw);
+    items=data.items&&data.items.length?data.items:[{name:'',desc:'',qty:1,price:0}];
+    logoData=data.logoData||'';mainColor=data.mainColor||'#2563eb';
+    Object.keys(data.f||{}).forEach(id=>{const el=document.getElementById(id);if(el)el.value=data.f[id]});
+    document.getElementById('customColor').value=mainColor;
+    document.querySelectorAll('.swatch').forEach(s=>{s.classList.toggle('on', s.style.background && rgbToHex(s.style.background)===mainColor)});
+    return true;
+  }catch(e){return false}
+}
+function rgbToHex(rgb){
+  if(rgb.startsWith('#'))return rgb;
+  const m=rgb.match(/\d+/g);if(!m)return rgb;
+  return '#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');
+}
+function resetAll(){
+  if(!confirm('Limpar todos os dados e começar um novo orçamento?'))return;
+  try{localStorage.removeItem(LS_KEY)}catch(e){}
+  items=[{name:'',desc:'',qty:1,price:0}];logoData='';mainColor='#2563eb';
+  ['bizName','bizDetail','cliName','cliDetail','docNum','validity','notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('discount').value=0;document.getElementById('tax').value=0;
+  document.getElementById('docDate').valueAsDate=new Date();
+  renderLogoZone();renderItems();render();
+}
+
+// init
+if(!loadSaved()){document.getElementById('docDate').valueAsDate=new Date()}
+renderLogoZone();renderItems();render();
+</script>
+</body>
+</html>
