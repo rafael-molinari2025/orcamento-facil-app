@@ -121,10 +121,34 @@
     .sheet{box-shadow:none;max-width:100%;border-radius:0;padding:0}
     @page{margin:1.6cm}
   }
+
+  .gate{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-box{width:100%;max-width:340px;text-align:center}
+  .gate-box .mark{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#062e14;font-size:22px;margin:0 auto 18px}
+  .gate-box h2{font-family:'Space Grotesk';font-size:19px;margin-bottom:8px}
+  .gate-box p{color:var(--mute);font-size:13.5px;margin-bottom:20px}
+  .gate-box input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:15px;text-align:center;margin-bottom:12px}
+  .gate-box input:focus{outline:none;border-color:var(--accent)}
+  .gate-box button{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#062e14;border:none;border-radius:8px;padding:12px;font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer}
+  .gate-box .err{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
+  .app{display:none}
+  .app.unlocked{display:grid}
 </style>
 </head>
 <body>
-<div class="app">
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <div class="mark">O</div>
+    <h2>Acesso à ferramenta</h2>
+    <p>Digite a senha enviada após a confirmação do pagamento.</p>
+    <input type="password" id="gatePass" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPass()">
+    <button onclick="checkPass()">Entrar</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
   <div class="editor">
     <div class="brand">
       <div class="mark">O</div>
@@ -228,6 +252,36 @@
 </div>
 
 <script>
+const GATE_HASH = '8fe73aa4abf56e64135b9acd8cf2f31ab1feb275332f6f3326ff4ad97859746e';
+const GATE_KEY = 'orcamentoFacil_unlocked';
+
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function checkPass(){
+  const val = document.getElementById('gatePass').value;
+  const hash = await sha256Hex(val);
+  if(hash === GATE_HASH){
+    try{ localStorage.setItem(GATE_KEY, '1') }catch(e){}
+    unlockApp();
+  }else{
+    document.getElementById('gateErr').textContent = 'Senha incorreta.';
+  }
+}
+
+function unlockApp(){
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').classList.add('unlocked');
+}
+
+(function(){
+  try{
+    if(localStorage.getItem(GATE_KEY) === '1') unlockApp();
+  }catch(e){}
+})();
+
 const LS_KEY = 'orcamentoFacil_v1';
 let items = [{name:'',desc:'',qty:1,price:0}];
 let logoData = '';
